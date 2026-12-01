@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klausimėlis Patrycijai ❤️</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffeef2;
+            color: #4a4a4a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+            overflow-x: hidden;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(255, 105, 135, 0.2);
+            max-width: 450px;
+            width: 100%;
+            position: relative;
+        }
+        img {
+            max-width: 180px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+        h1 {
+            color: #ff4d6d;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        p {
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            min-height: 60px;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .primary-btn {
+            background-color: #ff4d6d;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+        }
+        .primary-btn:hover {
+            background-color: #ff3355;
+        }
+        #noBtn {
+            background-color: #e0e0e0;
+            color: #555;
+        }
+        textarea {
+            width: 100%;
+            height: 110px;
+            padding: 15px;
+            border: 2px solid #ffb3c1;
+            border-radius: 15px;
+            font-family: inherit;
+            font-size: 16px;
+            resize: none;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+            outline: none;
+        }
+        textarea:focus {
+            border-color: #ff4d6d;
+        }
+        .answer-box {
+            background-color: #fff0f3;
+            border: 2px dashed #ff4d6d;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            font-size: 16px;
+            color: #333;
+            white-space: pre-wrap;
+            text-align: left;
+        }
+        .sc-reminder {
+            font-size: 14px;
+            color: #ff4d6d;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1 LANGAS: AR MYLI MANE? -->
+    <div class="container" id="step1">
+        <img src="https://tenor.com" alt="Meškiukas">
+        <h1>Patrycija, ar myli mane? 🥺</h1>
+        <p>Pasirink teisingą variantą...</p>
+        
+        <div class="buttons">
+            <button id="yesBtn" class="primary-btn" onclick="handleYes()">Taip ❤️</button>
+            <button id="noBtn" onclick="handleNo()">Ne 😒</button>
+        </div>
+    </div>
+
+    <!-- 2 LANGAS: KAS PATINKA? -->
+    <div class="container hidden" id="step2">
+        <img src="https://tenor.com" alt="Džiaugsmingas meškiukas">
+        <h1>Taip ir žinojau! 😎❤️</h1>
+        <p>O dabar rimtai: <strong>kas tau manyje patinka?</strong></p>
+        
+        <div id="step2-input">
+            <textarea id="likeText" placeholder="Rašyk čia..."></textarea>
+            <button class="primary-btn" onclick="showLikeResult()">Paruošta ✅</button>
+        </div>
+
+        <div id="step2-result" class="hidden">
+            <div class="answer-box" id="likeDisplay"></div>
+            <p class="sc-reminder">📸 Padaryk screenshot (sc) ir tik tada spausk toliau!</p>
+            <button class="primary-btn" onclick="goToStep3()">Kitas klausimas ➡️</button>
+        </div>
+    </div>
+
+    <!-- 3 LANGAS: KAS NEPATINKA? -->
+    <div class="container hidden" id="step3">
+        <img src="https://tenor.com" alt="Susimąstęs meškiukas">
+        <h1>O kas tau manyje nepatinka? 🤔</h1>
+        <p>Tik visiškai nuoširdžiai, aš neįsižeisiu:</p>
+        
+        <div id="step3-input">
+            <textarea id="dislikeText" placeholder="Rašyk čia visą tiesą..."></textarea>
+            <button class="primary-btn" onclick="showDislikeResult()">Paruošta ✅</button>
+        </div>
+
+        <div id="step3-result" class="hidden">
+            <div class="answer-box" id="dislikeDisplay"></div>
+            <p class="sc-reminder">📸 Padaryk screenshot (sc) ir šito, kad žinočiau!</p>
+            <button class="primary-btn" onclick="goToStep4()">Pabaiga ➡️</button>
+        </div>
+    </div>
+
+    <!-- 4 LANGAS: FINALAS -->
+    <div class="container hidden" id="step4">
+        <img src="https://tenor.com" alt="Širdelės">
+        <h1 style="font-size: 32px; margin-top: 10px;">Aš tave myliu ❤️</h1>
+        <p>Ačiū už nuoširdumą, Patrycija!</p>
+    </div>
+
+    <script>
+        let noClicks = 0;
+        let yesClicks = 0;
+
+        const noPhrases = [
+            "Ar tikrai? 🤨",
+            "Eee, man šitas variantas netinka 😂",
+            "Sistema nepriima tokio atsakymo ❌",
+            "Klaida 404: mygtukas neveikia",
+            "Bandyk dar kartą, bet paspausk raudoną 😉",
+            "Nu nejuokauk, spausk Taip! ❤️"
+        ];
+
+        function handleNo() {
+            const noBtn = document.getElementById('noBtn');
+            noBtn.innerText = noPhrases[noClicks % noPhrases.length];
+            noClicks++;
+        }
+
+        function handleYes() {
+            const yesBtn = document.getElementById('yesBtn');
+            if (yesClicks === 0) {
+                yesBtn.innerText = "Ar tikrai? 👀";
+                yesBtn.style.transform = "translate(35px, -15px)";
+                yesClicks++;
+            } else {
+                document.getElementById('step1').classList.add('hidden');
+                document.getElementById('step2').classList.remove('hidden');
+            }
+        }
+
+        function showLikeResult() {
+            const text = document.getElementById('likeText').value.trim();
+            if (text === "") {
+                alert("Parašyk bent vieną dalyką! 😊");
+                return;
+            }
+            document.getElementById('likeDisplay').innerText = "Kas man tavyje patinka:\n\n" + text;
+            document.getElementById('step2-input').classList.add('hidden');
+            document.getElementById('step2-result').classList.remove('hidden');
+        }
+
+        function goToStep3() {
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.remove('hidden');
+        }
+
+        function showDislikeResult() {
+            const text = document.getElementById('dislikeText').value.trim();
+            if (text === "") {
+                alert("Parašyk bent ką nors, net jei viskas tobula! 😉");
+                return;
+            }
+            document.getElementById('dislikeDisplay').innerText = "Kas man tavyje nepatinka:\n\n" + text;
+            document.getElementById('step3-input').classList.add('hidden');
+            document.getElementById('step3-result').classList.remove('hidden');
+        }
+
+        function goToStep4() {
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('step4').classList.remove('hidden');
+        }
+    </script>
+
+</body>
+</html>
